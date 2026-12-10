@@ -1,0 +1,31 @@
+from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+# Validate incoming trip details
+class TripCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)
+    destination: str = Field(min_length=1, max_length=100)
+    start_date: date
+    end_date: date
+    budget: Decimal = Field(
+        gt=0, max_digits=12, decimal_places=2
+    )
+
+    # Check that the trip dates are valid
+    @model_validator(mode="after")
+    def validate_dates(self):
+        if self.end_date < self.start_date:
+            raise ValueError("End date cannot be before start date")
+        return self
+
+
+# Define the trip response returned by the API
+class TripResponse(TripCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
