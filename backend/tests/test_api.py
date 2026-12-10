@@ -1,20 +1,15 @@
-from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
-# Create the FastAPI application
-app = FastAPI(
-    title="HermesTrip API",
-    description="Travel itinerary and budget management API",
-    version="1.0.0"
-)
+from main import app
+
+# Create a client for testing the API
+client = TestClient(app)
 
 
-# Return a welcome message
-@app.get("/")
-def root():
-    return {"message": "Welcome to HermesTrip API"}
+# Test the health check endpoint
+def test_health_check():
+    response = client.get("/health")
 
-
-# Check if the backend is running
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
+    # Check the status code and response
+    assert response.status_code == 200
+    assert response.json() == {"status": "healthy"}
