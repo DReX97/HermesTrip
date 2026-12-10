@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from database import Base, engine
-from routers import trips
+from routers import trips, activities
 
 
 # Create database tables when the application starts
@@ -23,6 +23,7 @@ app = FastAPI(
 
 # Register API routers
 app.include_router(trips.router)
+app.include_router(activities.router)
 
 
 # Return a welcome message

@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Response
-from sqlalchemy import select
+from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Trip
+from models import Trip, Activity
 from schemas import TripCreate, TripResponse
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
@@ -64,6 +64,23 @@ def update_trip(
         raise HTTPException(
             status_code=404,
             detail="Trip not found"
+        )
+
+    # Prevent date changes that invalidate existing activities
+    conflicting_activity = db.scalar(
+        select(Activity.id).where(
+            Activity.trip_id == trip_id,
+            or_(
+                Activity.date < trip.start_date,
+                Activity.date > trip.end_date
+            )
+        ).limit(1)
+    )
+
+    if conflicting_activity is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Trip dates conflict with existing activities"
         )
 
     existing_trip.name = trip.name

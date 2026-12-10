@@ -1,3 +1,4 @@
+import datetime
 from datetime import date
 from decimal import Decimal
 
@@ -29,3 +30,21 @@ class TripResponse(TripCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+# Validate incoming activity details
+class ActivityCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=100)
+    date: datetime.date
+    time: datetime.time | None = None
+    description: str | None = Field(default=None, max_length=500)
+
+
+# Define the activity response returned by the API
+class ActivityResponse(ActivityCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    trip_id: int
