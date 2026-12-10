@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -49,3 +49,50 @@ def get_trip(trip_id: int, db: Session = Depends(get_db)):
         )
 
     return trip
+
+
+# Update an existing trip
+@router.put("/{trip_id}", response_model=TripResponse)
+def update_trip(
+    trip_id: int,
+    trip: TripCreate,
+    db: Session = Depends(get_db)
+):
+    existing_trip = db.get(Trip, trip_id)
+
+    if existing_trip is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Trip not found"
+        )
+
+    existing_trip.name = trip.name
+    existing_trip.destination = trip.destination
+    existing_trip.start_date = trip.start_date
+    existing_trip.end_date = trip.end_date
+    existing_trip.budget_cents = int(trip.budget * 100)
+
+    db.commit()
+    db.refresh(existing_trip)
+
+    return existing_trip
+
+
+# Delete an existing trip
+@router.delete(
+    "/{trip_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_trip(trip_id: int, db: Session = Depends(get_db)):
+    trip = db.get(Trip, trip_id)
+
+    if trip is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Trip not found"
+        )
+
+    db.delete(trip)
+    db.commit()
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

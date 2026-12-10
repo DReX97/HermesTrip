@@ -126,3 +126,76 @@ def test_missing_trip(trip_client):
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Trip not found"}
+
+
+# Check that a trip can be updated
+def test_update_trip(trip_client, trip_data):
+    client, engine = trip_client
+    trip = client.post("/trips", json=trip_data).json()
+    trip_id = trip["id"]
+
+    trip_data["name"] = "Updated Paris holiday"
+    trip_data["budget"] = "1500.50"
+
+    response = client.put(f"/trips/{trip_id}", json=trip_data)
+
+    assert response.status_code == 200
+    assert response.json() == {"id": trip_id, **trip_data}
+
+    with Session(engine) as db:
+        assert db.get(Trip, trip_id).budget_cents == 150050
+
+
+# Reject updates to a missing trip
+def test_update_missing_trip(trip_client, trip_data):
+    client, _ = trip_client
+
+    response = client.put("/trips/999", json=trip_data)
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Trip not found"}
+
+
+# Reject invalid updates without changing the saved trip
+@pytest.mark.parametrize("field, value", [
+    ("budget", "-100"),
+    ("end_date", "2027-01-09")
+])
+def test_invalid_trip_update(trip_client, trip_data, field, value):
+    client, _ = trip_client
+    trip = client.post("/trips", json=trip_data).json()
+    trip_id = trip["id"]
+
+    trip_data[field] = value
+
+    response = client.put(f"/trips/{trip_id}", json=trip_data)
+
+    assert response.status_code == 422
+    assert client.get(f"/trips/{trip_id}").json() == trip
+
+
+# Check that a trip is deleted from the database
+def test_delete_trip(trip_client, trip_data):
+    client, engine = trip_client
+    trip = client.post("/trips", json=trip_data).json()
+    trip_id = trip["id"]
+
+    response = client.delete(f"/trips/{trip_id}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get(f"/trips/{trip_id}").status_code == 404
+    assert client.get("/trips").json() == []
+
+    with Session(engine) as db:
+        assert db.get(Trip, trip_id) is None
+
+
+# Reject deletion of a missing trip
+def test_delete_missing_trip(trip_client):
+    client, _ = trip_client
+
+    response = client.delete("/trips/999")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Trip not found"}
