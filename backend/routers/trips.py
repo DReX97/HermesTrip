@@ -1,10 +1,19 @@
+from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Trip, Activity
-from schemas import TripCreate, TripResponse
+from models import Trip, Activity, Expense
+from schemas import TripCreate, TripResponse, BudgetResponse
+from services.budget_service import (
+    calculate_budget_utilisation,
+    calculate_category_breakdown,
+    calculate_remaining_budget,
+    calculate_total_expenses,
+    get_budget_status
+    )
+
 
 router = APIRouter(prefix="/trips", tags=["Trips"])
 
@@ -113,3 +122,48 @@ def delete_trip(trip_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Calculate the budget analysis for a trip
+@router.get("/{trip_id}/budget", response_model=BudgetResponse)
+def get_trip_budget(trip_id: int, db: Session = Depends(get_db)):
+    trip = db.get(Trip, trip_id)
+
+    if trip is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Trip not found"
+        )
+
+    # Retrieve expenses belonging to the selected trip
+    query = select(Expense).where(Expense.trip_id == trip_id)
+    expenses = db.scalars(query).all()
+
+    # Prepare expense data for the budget library
+    amounts = [expense.amount for expense in expenses]
+
+    categories = [
+        {
+            "category": expense.category,
+            "amount": expense.amount
+        }
+        for expense in expenses
+    ]
+
+    # Use two decimal places for monetary results
+    cents = Decimal("0.01")
+
+    return BudgetResponse(
+        budget=trip.budget,
+        total_expenses=calculate_total_expenses(
+            amounts
+        ).quantize(cents),
+        remaining_budget=calculate_remaining_budget(
+            trip.budget, amounts
+        ).quantize(cents),
+        utilisation=calculate_budget_utilisation(
+            trip.budget, amounts
+        ),
+        status=get_budget_status(trip.budget, amounts),
+        category_breakdown=calculate_category_breakdown(categories)
+    )

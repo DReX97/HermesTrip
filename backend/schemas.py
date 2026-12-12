@@ -76,3 +76,18 @@ class ExpenseResponse(ExpenseCreate):
 
     id: int
     trip_id: int
+
+
+# Define the budget analysis response
+class BudgetResponse(BaseModel):
+    budget: Decimal
+    total_expenses: Decimal
+    remaining_budget: Decimal
+    utilisation: Decimal
+    status: Literal[
+        "normal",
+        "warning",
+        "limit_reached",
+        "over_budget"
+    ]
+    category_breakdown: dict[str, Decimal]
