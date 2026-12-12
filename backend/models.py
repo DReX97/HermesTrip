@@ -42,3 +42,25 @@ class Activity(Base):
     date: Mapped[datetime.date]
     time: Mapped[datetime.time | None]
     description: Mapped[str | None] = mapped_column(String(500))
+
+
+# Store expenses associated with a trip
+class Expense(Base):
+    __tablename__ = "expenses"
+    __table_args__ = (
+        CheckConstraint("amount_cents >= 0"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    trip_id: Mapped[int] = mapped_column(
+        ForeignKey("trips.id", ondelete="CASCADE"),
+        index=True
+    )
+    description: Mapped[str] = mapped_column(String(200))
+    category: Mapped[str] = mapped_column(String(50))
+    amount_cents: Mapped[int]
+    date: Mapped[datetime.date]
+
+    @property
+    def amount(self):
+        return Decimal(self.amount_cents).scaleb(-2)

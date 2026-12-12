@@ -1,6 +1,7 @@
 import datetime
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -44,6 +45,33 @@ class ActivityCreate(BaseModel):
 
 # Define the activity response returned by the API
 class ActivityResponse(ActivityCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    trip_id: int
+
+
+# Validate incoming expense details
+class ExpenseCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    description: str = Field(min_length=1, max_length=200)
+    category: Literal[
+        "Transport",
+        "Accommodation",
+        "Food",
+        "Activities",
+        "Shopping",
+        "Other"
+    ]
+    amount: Decimal = Field(
+        ge=0, max_digits=12, decimal_places=2
+    )
+    date: datetime.date
+
+
+# Define the expense response returned by the API
+class ExpenseResponse(ExpenseCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
