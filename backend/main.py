@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from database import Base, engine
 from routers import trips, activities, expenses
@@ -20,6 +21,19 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+
+# Allow requests from the React frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5174",
+        "http://127.0.0.1:5174"
+    ],
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
 
 # Register API routers
 app.include_router(trips.router)
