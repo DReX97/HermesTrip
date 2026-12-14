@@ -1,0 +1,48 @@
+name: Destroy HermesTrip
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Confirm infrastructure destruction
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermestrip-infrastructure
+  cancel-in-progress: false
+
+jobs:
+  destroy_stack:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-26.04
+
+    defaults:
+      run:
+        working-directory: infrastructure
+
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      TF_VAR_release_sha: ${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '1.16.5'
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        run: terraform init -input=false
+
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve -input=false
