@@ -68,6 +68,7 @@ server {
     location /api/ {
         proxy_pass http://127.0.0.1:8000/;
         proxy_set_header Host $host;
+        add_header Cache-Control "no-store" always;
     }
 }
 EOF
