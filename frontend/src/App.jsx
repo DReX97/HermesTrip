@@ -1,13 +1,25 @@
 import { useState, useEffect } from 'react';
 import api from './api/api';
+import Layout from './components/Layout';
+import MyTrips from './pages/MyTrips';
+import Home from './pages/Home';
 
 function App() {
+    const [page, setPage] = useState('home');
+    const [selectedTripId, setSelectedTripId] = useState(null);
     const [trips, setTrips] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    const selectedTrip = trips.find(
+        trip => trip.id === selectedTripId
+    )
+
     // Retrieve trips from the backend
     useEffect(() => {
+
+        let ignore = false;
+
         api.get('/trips')
             .then(response => {
                 setTrips(response.data);
@@ -17,48 +29,68 @@ function App() {
                 setError('Unable to retrieve trips.');
             })
             .finally(() => {
+              if (!ignore) {
                 setLoading(false);
+              }
             });
     }, []);
 
+    // Select a trip and open its overview
+    function viewTrip(trip) {
+        setSelectedTripId(trip.id);
+        setPage('overview');
+    }
+
     return (
-        <div className="container py-5">
-            <h1>HermesTrip</h1>
-            <p>Plan your journey. Manage your budget.</p>
-
-            <h2>My Trips</h2>
-
-            {loading && <p>Loading trips...</p>}
-
-            {error && (
-                <div className="alert alert-danger">
-                    {error}
-                </div>
+        <Layout
+            page={page}
+            onNavigate={setPage}
+            selectedTrip={selectedTrip}
+        >
+            {page === 'home' && (
+                <Home onExplore={() => setPage('trips')} />
             )}
 
-            {!loading && !error && trips.length === 0 && (
-                <p>No trips found.</p>
+            {page === 'trips' && (
+                <MyTrips
+                    trips={trips}
+                    setTrips={setTrips}
+                    loading={loading}
+                    loadError={error}
+                    onView={viewTrip}
+                />
             )}
 
-            <div className="row g-3">
-                {trips.map(trip => (
-                    <div className="col-md-4" key={trip.id}>
-                        <div className="card h-100">
-                            <div className="card-body">
-                                <h3>{trip.name}</h3>
-                                <p>{trip.destination}</p>
-                                <p>
-                                    {trip.start_date} — {trip.end_date}
-                                </p>
-                                <strong>
-                                    Budget: €{trip.budget}
-                                </strong>
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+            {page === 'overview' && selectedTrip && (
+                <>
+                    <button
+                        className="btn btn-outline-light mb-4"
+                        onClick={() => setPage('trips')}
+                    >
+                        ‹ My Trips
+                    </button>
+
+                    <section className="hero-panel cut">
+                        <p className="section-label">
+                            Trip Overview
+                        </p>
+
+                        <h1>{selectedTrip.name}</h1>
+                        <p>{selectedTrip.destination}</p>
+
+                        <p className="muted-text">
+                            {selectedTrip.start_date}
+                            {' — '}
+                            {selectedTrip.end_date}
+                        </p>
+
+                        <h3 className="cyan-text">
+                            Budget: €{selectedTrip.budget}
+                        </h3>
+                    </section>
+                </>
+            )}
+        </Layout>
     );
 }
 
