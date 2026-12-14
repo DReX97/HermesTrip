@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+import MoneyInput from './MoneyInput';
+import {normaliseMoney} from '../utils/money';
+
 function TripForm({ trip, onSave, onCancel, saving }) {
     const [form, setForm] = useState({
         name: trip?.name || '',
@@ -15,12 +18,7 @@ function TripForm({ trip, onSave, onCancel, saving }) {
     function handleChange(event) {
         const { name, value } = event.target;
 
-        // Allow commas and a maximum of two decimal places
         if (name === 'budget') {
-            if (!/^[0-9,]*(\.[0-9]{0,2})?$/.test(value)) {
-                return;
-            }
-
             setBudgetError('');
         }
 
@@ -34,18 +32,13 @@ function TripForm({ trip, onSave, onCancel, saving }) {
     function handleSubmit(event) {
         event.preventDefault();
 
-        // Validate the monetary format
-        const validBudget =
-            /^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(\.[0-9]{1,2})?$/;
+        const budget = normaliseMoney(form.budget);
 
-        const budget = form.budget.replace(/,/g, '');
-
-        if (!validBudget.test(form.budget) || Number(budget) <= 0) {
+        if (budget === null) {
             setBudgetError('Enter a valid budget greater than zero.');
             return;
         }
 
-        // Remove commas before sending the budget to the API
         onSave({
             ...form,
             budget
@@ -129,32 +122,14 @@ function TripForm({ trip, onSave, onCancel, saving }) {
                     </div>
 
                     <div className="col-md-6">
-                        <label
-                            htmlFor="budget"
-                            className="form-label"
-                        >
-                            Budget (€)
-                        </label>
-                        <input
+                        <MoneyInput
                             id="budget"
                             name="budget"
-                            type="text"
-                            inputMode="decimal"
-                            className={`form-control ${budgetError ? 'is-invalid' : ''}`}
+                            label="Budget (€)"
                             value={form.budget}
                             onChange={handleChange}
-                            placeholder="e.g. 3,000.00"
-                            aria-invalid={!!budgetError}
-                            aria-describedby="budget-error"
-                            required
+                            error={budgetError}
                         />
-
-                        {budgetError && (
-                            <div id="budget-error" className="invalid-feedback">
-                                {budgetError}
-                            </div>
-                        )}
-                        
                     </div>
                 </div>
 

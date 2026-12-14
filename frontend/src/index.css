@@ -352,3 +352,136 @@ hr {
 .danger-text {
     color: var(--color-danger);
 }
+
+/* Budget summary */
+.budget-value {
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.success-text {
+    color: var(--color-mint);
+}
+
+.status-success {
+    color: var(--color-mint);
+}
+
+.status-warning {
+    color: var(--color-orange);
+}
+
+.status-danger {
+    color: var(--color-danger);
+}
+
+/* Budget progress bar */
+.progress {
+    height: 8px;
+    background-color: var(--color-panel);
+    border-radius: 0;
+}
+
+.progress-bar.bg-success {
+    background-color: var(--color-mint) !important;
+}
+
+.progress-bar.bg-warning {
+    background-color: var(--color-orange) !important;
+}
+
+.progress-bar.bg-danger {
+    background-color: var(--color-danger) !important;
+}
+
+/* Trip workspace navigation */
+.workspace-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.workspace-tab {
+    padding: 12px 20px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-muted);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.workspace-tab:hover {
+    color: var(--color-ice);
+    background-color: var(--color-panel);
+}
+
+.workspace-tab.active {
+    color: var(--color-yellow);
+    border-bottom-color: var(--color-yellow);
+    background-color: rgba(232, 245, 43, 0.06);
+}
+
+/* Itinerary timeline */
+.timeline-day {
+    position: relative;
+    border-left: 1px solid var(--color-cyan);
+    padding-left: 22px;
+    margin-bottom: 28px;
+}
+
+.timeline-day::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    background-color: var(--color-cyan);
+    transform: rotate(45deg);
+}
+
+/* Respect user animation preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Expense table */
+.expense-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--color-ice);
+    --bs-table-border-color: var(--color-line);
+}
+
+.expense-table th {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.expense-table td {
+    padding: 14px 8px;
+}
+
+.expense-table td:nth-child(3),
+.expense-table td:nth-child(4) {
+    white-space: nowrap;
+}
+
+/* Improve visibility of form controls */
+.form-select {
+    color-scheme: dark;
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23b6cbd8' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.form-control::placeholder {
+    color: var(--color-muted);
+}

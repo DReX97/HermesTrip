@@ -3,6 +3,7 @@ import api from './api/api';
 import Layout from './components/Layout';
 import MyTrips from './pages/MyTrips';
 import Home from './pages/Home';
+import TripWorkspace from './pages/TripWorkSpace';
 
 function App() {
     const [page, setPage] = useState('home');
@@ -22,18 +23,34 @@ function App() {
 
         api.get('/trips')
             .then(response => {
-                setTrips(response.data);
+                if (!ignore){
+                    setTrips(response.data);
+                }
             })
-            .catch(error => {
-                console.error(error);
-                setError('Unable to retrieve trips.');
+            .catch(() => {
+                if (!ignore){
+                    setError('Unable to retrieve trips.');
+                }
             })
             .finally(() => {
               if (!ignore) {
                 setLoading(false);
               }
             });
+        
+        return () => {
+            ignore = true;
+        };
     }, []);
+
+    // Navigate between pages
+    function navigate(nextPage) {
+        if (nextPage === 'home' || nextPage === 'trips') {
+            setSelectedTripId(null);
+        }
+
+        setPage(nextPage);
+    }
 
     // Select a trip and open its overview
     function viewTrip(trip) {
@@ -44,11 +61,11 @@ function App() {
     return (
         <Layout
             page={page}
-            onNavigate={setPage}
+            onNavigate={navigate}
             selectedTrip={selectedTrip}
         >
             {page === 'home' && (
-                <Home onExplore={() => setPage('trips')} />
+                <Home onExplore={() => navigate('trips')} />
             )}
 
             {page === 'trips' && (
@@ -61,35 +78,15 @@ function App() {
                 />
             )}
 
-            {page === 'overview' && selectedTrip && (
-                <>
-                    <button
-                        className="btn btn-outline-light mb-4"
-                        onClick={() => setPage('trips')}
-                    >
-                        ‹ My Trips
-                    </button>
-
-                    <section className="hero-panel cut">
-                        <p className="section-label">
-                            Trip Overview
-                        </p>
-
-                        <h1>{selectedTrip.name}</h1>
-                        <p>{selectedTrip.destination}</p>
-
-                        <p className="muted-text">
-                            {selectedTrip.start_date}
-                            {' — '}
-                            {selectedTrip.end_date}
-                        </p>
-
-                        <h3 className="cyan-text">
-                            Budget: €{selectedTrip.budget}
-                        </h3>
-                    </section>
-                </>
-            )}
+            {selectedTrip &&
+                ['overview', 'itinerary', 'expenses', 'budget'].includes(page) && (
+                    <TripWorkspace
+                        key={selectedTrip.id}
+                        trip={selectedTrip}
+                        page={page}
+                        onNavigate={navigate}
+                    />
+                )}
         </Layout>
     );
 }

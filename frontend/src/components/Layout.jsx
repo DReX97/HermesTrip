@@ -33,15 +33,26 @@ function Layout({ page, onNavigate, selectedTrip, children }) {
 
                     <p className="nav-label">Trip Workspace</p>
 
-                    <button
-                        className={`nav-item ${
-                            page === 'overview' ? 'active' : ''
-                        }`}
-                        disabled={!selectedTrip}
-                        onClick={() => onNavigate('overview')}
-                    >
-                        Trip Overview
-                    </button>
+                    {[
+                        { id: 'overview', label: 'Trip Overview' },
+                        { id: 'itinerary', label: 'Itinerary' },
+                        { id: 'expenses', label: 'Expenses' },
+                        { id: 'budget', label: 'Budget' }
+                    ].map(item => (
+                        <button
+                            key={item.id}
+                            className={`nav-item ${
+                                page === item.id ? 'active' : ''
+                            }`}
+                            aria-current={
+                                page === item.id ? 'page' : undefined
+                            }
+                            disabled={!selectedTrip}
+                            onClick={() => onNavigate(item.id)}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
                 </nav>
             </aside>
 
